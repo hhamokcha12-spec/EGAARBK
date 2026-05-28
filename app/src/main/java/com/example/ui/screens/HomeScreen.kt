@@ -79,12 +79,12 @@ fun HomeScreen(
                 Spacer(modifier = Modifier.height(16.dp))
                 
                 if (displayList.isEmpty()) {
-                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    Box(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                         Text("لا توجد عمليات سابقة", color = MaterialTheme.colorScheme.onBackground)
                     }
                 } else {
                     LazyColumn(
-                        modifier = Modifier.fillMaxSize(),
+                        modifier = Modifier.weight(1f).fillMaxWidth(),
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         items(displayList) { tx ->

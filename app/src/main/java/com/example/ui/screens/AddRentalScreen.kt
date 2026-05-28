@@ -55,8 +55,6 @@ fun AddRentalScreen(
     val allEquipment by viewModel.allEquipment.collectAsStateWithLifecycle()
     val selectedEquipment = remember { mutableStateMapOf<Equipment, Int>() }
     
-    var totalRent by remember { mutableStateOf(0.0) }
-    var remainingAmount by remember { mutableStateOf(0.0) }
     val context = LocalContext.current
 
     val imagePickerLauncher = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
@@ -70,20 +68,12 @@ fun AddRentalScreen(
         }
     }
 
-    fun calculateTotals() {
-        var dailyTotal = 0.0
-        selectedEquipment.forEach { (eq, quantity) ->
-            dailyTotal += (eq.dailyPrice * quantity)
-        }
-        val days = rentalDays.toIntOrNull() ?: 1
-        totalRent = dailyTotal * days
-        val paid = paidAmount.toDoubleOrNull() ?: 0.0
-        remainingAmount = totalRent - paid
+    var dailyTotal = 0.0
+    selectedEquipment.forEach { (eq, quantity) ->
+        dailyTotal += (eq.dailyPrice * quantity)
     }
-
-    LaunchedEffect(selectedEquipment.values.toList(), rentalDays, paidAmount) {
-        calculateTotals()
-    }
+    val totalRent = dailyTotal * (rentalDays.toIntOrNull() ?: 1)
+    val remainingAmount = totalRent - (paidAmount.toDoubleOrNull() ?: 0.0)
 
     val speechRecognizerLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         if (result.resultCode == Activity.RESULT_OK) {
@@ -281,7 +271,7 @@ fun AddRentalScreen(
                 Spacer(modifier = Modifier.height(8.dp))
 
                 Text("تفاصيل الإيجار", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onBackground)
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedTextField(
                         value = rentalDays,
                         onValueChange = { rentalDays = it },

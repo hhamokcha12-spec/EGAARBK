@@ -10,6 +10,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -24,30 +26,28 @@ class MainViewModel(private val repository: AppRepository) : ViewModel() {
     private val _searchQuery = MutableStateFlow("")
     val searchQuery = _searchQuery.asStateFlow()
 
-    private val _searchResults = MutableStateFlow<List<RentalTransaction>>(emptyList())
-    val searchResults = _searchResults.asStateFlow()
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+    val searchResults: StateFlow<List<RentalTransaction>> = _searchQuery
+        .flatMapLatest { query ->
+            if (query.isNotBlank()) {
+                repository.searchTransactions(query)
+            } else {
+                kotlinx.coroutines.flow.flowOf(emptyList())
+            }
+        }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     init {
         viewModelScope.launch {
-            repository.allEquipment.collect {
-                if (it.isEmpty()) {
-                    repository.initializeDefaultEquipment()
-                }
+            val equipments = repository.allEquipment.first()
+            if (equipments.isEmpty()) {
+                repository.initializeDefaultEquipment()
             }
         }
     }
 
     fun updateSearchQuery(query: String) {
         _searchQuery.value = query
-        if (query.isNotBlank()) {
-            viewModelScope.launch {
-                repository.searchTransactions(query).collect {
-                    _searchResults.value = it
-                }
-            }
-        } else {
-            _searchResults.value = emptyList()
-        }
     }
 
     fun addTransaction(transaction: RentalTransaction) {
