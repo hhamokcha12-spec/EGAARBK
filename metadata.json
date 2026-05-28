@@ -1,0 +1,6 @@
+{
+  "name": "B&K",
+  "description": "تطبيق أندرويد لـ إدارة تأجير العدد والمعدات في محلات التأجير الصغيرة والمتوسطة. يحتوي على نظام فواتير، قاعدة بيانات، وأوامر صوتية.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
